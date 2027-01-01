@@ -1,0 +1,28 @@
+{
+  "stack_name": "exchange-cloud-tier",
+  "environment": "preprod",
+  "siem_target": { "host": "192.168.50.10", "port": 5514 },
+  "resources": {
+    "managed_configs": [
+      {
+        "id": "cfg-exchange-gateway",
+        "path": "/home/yovanny/projects/cloud-ops/managed/gateway.conf",
+        "mode": "0640",
+        "content": "bind_addr=192.168.50.2\nfix_port=9876\nmax_sessions=64\ntls_min_version=1.3\n"
+      },
+      {
+        "id": "cfg-autoscale-policy",
+        "path": "/home/yovanny/projects/cloud-ops/managed/autoscale.conf",
+        "mode": "0640",
+        "content": "min_workers=1\nmax_workers=3\nscale_up_queue_pct=75\nscale_down_queue_pct=25\ncooldown_sec=30\n"
+      }
+    ],
+    "systemd_units": [
+      { "id": "svc-nftables", "unit": "nftables.service", "desired_active": "active", "desired_enabled": "enabled" },
+      { "id": "svc-ssh", "unit": "ssh.service", "desired_active": "active", "desired_enabled": "enabled" }
+    ],
+    "security_group_invariants": [
+      { "id": "sg-zero-trust-table", "nft_family": "inet", "nft_table": "zero_trust_lab", "required_set": "soar_blocklist" }
+    ]
+  }
+}
